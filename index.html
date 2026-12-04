@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Onion Gate</title>
+  <title>Profile // Onion Bio</title>
   <style>
     :root {
       --bg: #0f1113;
-      --panel: #16191e;
-      --border: #262b34;
+      --surface: #16191e;
+      --surface-2: #1c2027;
+      --border: #272c36;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #ff8a3d;
@@ -29,51 +30,55 @@
       background: var(--bg);
       color: var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      padding: 16px;
+      padding: 20px;
     }
 
-    .public-only {
+    .public-fallback {
       color: #6b7280;
       font-size: 14px;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
-    .card {
+    .gate-card,
+    .bio-card {
       display: none;
       width: 100%;
-      max-width: 390px;
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
+      border-radius: 16px;
+      padding: 26px;
     }
 
-    .card.active {
+    .gate-card {
+      max-width: 410px;
+    }
+
+    .bio-card {
+      max-width: 620px;
+    }
+
+    .active {
       display: block;
     }
 
-    .step {
-      display: none;
-    }
-
-    .step.active {
-      display: block;
+    h1, h2, h3 {
+      margin: 0;
     }
 
     h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
+      margin-bottom: 6px;
     }
 
-    p {
-      margin: 0 0 16px;
-      font-size: 13px;
-      line-height: 1.5;
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
       color: var(--muted);
     }
 
-    .captcha-row {
+    .captcha-box {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -81,42 +86,37 @@
     }
 
     canvas {
-      border-radius: 8px;
+      flex: 1;
+      height: 62px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: #0b0d0f;
-      flex: 1;
-      height: 54px;
     }
 
-    .refresh-btn {
-      width: auto;
-      margin: 0;
-      padding: 14px 12px;
-      background: #1f242d;
-      color: var(--text);
+    .btn-secondary {
+      padding: 16px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .refresh-btn:hover {
-      background: #272d38;
-    }
-
-    input,
-    button.primary {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 8px;
-      font-size: 14px;
+    .btn-secondary:hover:not(:disabled) {
+      background: #242933;
     }
 
     input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
       background: #0b0d0f;
       color: var(--text);
-      border: 1px solid var(--border);
+      font-size: 14px;
       margin-bottom: 12px;
       outline: none;
     }
@@ -125,108 +125,249 @@
       border-color: var(--accent);
     }
 
-    button.primary {
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
       background: var(--accent);
       color: #0f1113;
-      border: none;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    button.primary:hover {
+    .btn-primary:hover:not(:disabled) {
       filter: brightness(1.06);
     }
 
-    .msg {
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
       margin-top: 12px;
       min-height: 18px;
       font-size: 13px;
     }
 
-    .msg.error {
+    .status.error {
       color: var(--danger);
     }
 
-    .msg.ok {
+    .status.ok {
       color: var(--success);
     }
 
-    .unlocked-box {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      text-align: center;
+    /* Bio Profile Layout */
+    .bio-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .download-btn {
+    .badge {
       display: inline-block;
-      margin-top: 8px;
-      padding: 10px 18px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 138, 61, 0.14);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 138, 61, 0.35);
+    }
+
+    .bio-section {
+      margin-top: 18px;
+    }
+
+    .bio-section h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .link-tile {
+      display: block;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .link-tile:hover {
+      border-color: var(--accent);
+    }
+
+    .link-tile strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .link-tile span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .vault-box {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #0d1013;
+      border: 1px solid var(--border);
+    }
+
+    .vault-box h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .download-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 9px 16px;
+      border-radius: 8px;
       background: var(--success);
       color: #0f1113;
-      text-decoration: none;
       font-weight: 700;
-      border-radius: 8px;
-      font-size: 14px;
+      font-size: 13.5px;
+      text-decoration: none;
     }
   </style>
 </head>
 <body>
-  <div id="publicFallback" class="public-only">OK</div>
+  <div id="publicFallback" class="public-fallback">OK</div>
 
-  <main id="onionGate" class="card">
-    <!-- Step 1: Captcha Verification -->
-    <section id="captchaStep" class="step active">
-      <h1>Human Verification</h1>
-      <p>Enter the characters shown below to continue to the onion resource.</p>
+  <!-- Step 1: Hardened Captcha Gate -->
+  <section id="gateCard" class="gate-card" aria-label="Verification Gate">
+    <h1>Verification Required</h1>
+    <p class="subtitle">Solve the challenge below to enter the profile page.</p>
 
-      <div class="captcha-row">
-        <canvas id="captchaCanvas" width="220" height="54" aria-label="Captcha challenge"></canvas>
-        <button type="button" id="refreshCaptcha" class="refresh-btn">Refresh</button>
+    <div class="captcha-box">
+      <canvas id="captchaCanvas" width="245" height="62" aria-label="Captcha challenge"></canvas>
+      <button type="button" id="refreshBtn" class="btn-secondary">New</button>
+    </div>
+
+    <input
+      type="text"
+      id="captchaInput"
+      placeholder="Enter characters (case-sensitive)"
+      autocomplete="off"
+      spellcheck="false"
+    />
+
+    <button type="button" id="verifyBtn" class="btn-primary">Continue</button>
+    <div id="gateStatus" class="status"></div>
+  </section>
+
+  <!-- Step 2: Bio Profile Page -->
+  <main id="bioCard" class="bio-card" aria-label="Profile Bio">
+    <div class="bio-header">
+      <div>
+        <h1>Alex // Builder &amp; Tinkerer</h1>
+        <p class="subtitle" style="margin: 4px 0 0;">
+          Minimalist systems, client-side tools, and quiet engineering notes.
+        </p>
       </div>
+      <span class="badge">.onion verified</span>
+    </div>
 
-      <input
-        type="text"
-        id="captchaInput"
-        placeholder="Type captcha code"
-        autocomplete="off"
-        spellcheck="false"
-      />
+    <div class="bio-section">
+      <h2>About</h2>
+      <p class="subtitle" style="margin: 0;">
+        I spend time building lightweight web utilities, experimenting with isolated environments,
+        and keeping setups clean without unnecessary overhead.
+      </p>
+    </div>
 
-      <button type="button" id="verifyCaptchaBtn" class="primary">Verify Captcha</button>
-      <div id="captchaMsg" class="msg"></div>
-    </section>
+    <div class="bio-section">
+      <h2>Focus Areas</h2>
+      <div class="tags">
+        <span class="tag">Client-Side Web</span>
+        <span class="tag">Containers &amp; Networking</span>
+        <span class="tag">Automation Scripts</span>
+        <span class="tag">Minimal UI</span>
+      </div>
+    </div>
 
-    <!-- Step 2: Secret Key & Link Unlock -->
-    <section id="unlockStep" class="step">
-      <h1>Access Granted</h1>
-      <p>Captcha verified. Enter the access key to reveal the download link.</p>
+    <div class="bio-section">
+      <h2>Public Notes &amp; Links</h2>
+      <div class="links-grid">
+        <a class="link-tile" href="https://example.com" target="_blank" rel="noopener noreferrer">
+          <strong>Project Index</strong>
+          <span>Overview of open experiments</span>
+        </a>
+        <a class="link-tile" href="https://example.org" target="_blank" rel="noopener noreferrer">
+          <strong>Changelog</strong>
+          <span>Recent updates and notes</span>
+        </a>
+      </div>
+    </div>
 
+    <!-- Optional Private Link Vault (AES-GCM encrypted in source) -->
+    <div class="vault-box">
+      <h3>Protected Resource Link</h3>
+      <p class="subtitle" style="margin-bottom: 10px;">
+        Optional encrypted link. Enter the passphrase only if you have one.
+      </p>
       <input
         type="password"
         id="passInput"
-        placeholder="Enter access key"
+        placeholder="Enter passphrase"
         autocomplete="off"
       />
-
-      <button type="button" id="unlockBtn" class="primary">Reveal Link</button>
-      <div id="unlockMsg" class="msg"></div>
-      <div id="resultBox" class="unlocked-box" style="display: none;"></div>
-    </section>
+      <button type="button" id="unlockBtn" class="btn-primary">Unlock Link</button>
+      <div id="vaultStatus" class="status"></div>
+      <div id="vaultResult"></div>
+    </div>
   </main>
 
   <script>
     const isOnionHost = window.location.hostname.toLowerCase().endsWith(".onion");
     const publicFallback = document.getElementById("publicFallback");
-    const onionGate = document.getElementById("onionGate");
+    const gateCard = document.getElementById("gateCard");
+    const bioCard = document.getElementById("bioCard");
 
     if (isOnionHost) {
       publicFallback.style.display = "none";
-      onionGate.classList.add("active");
+      gateCard.classList.add("active");
     }
 
-    // Replace these values with your pre-encrypted AES-GCM payload
-    const PAYLOAD = {
+    // Optional pre-encrypted AES-GCM link payload
+    const ENCRYPTED_LINK = {
       saltB64: "REPLACE_WITH_SALT_B64",
       ivB64: "REPLACE_WITH_IV_B64",
       cipherB64: "REPLACE_WITH_CIPHERTEXT_B64"
@@ -235,98 +376,169 @@
     const canvas = document.getElementById("captchaCanvas");
     const ctx = canvas.getContext("2d");
     const captchaInput = document.getElementById("captchaInput");
-    const captchaMsg = document.getElementById("captchaMsg");
-    const captchaStep = document.getElementById("captchaStep");
-    const unlockStep = document.getElementById("unlockStep");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const gateStatus = document.getElementById("gateStatus");
 
-    let currentCaptcha = "";
+    let expectedCode = "";
+    let failedAttempts = 0;
+    let cooldownTimer = null;
 
-    function generateCaptcha() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    function setStatus(el, message, type) {
+      el.textContent = message;
+      el.className = `status ${type || ""}`;
+    }
+
+    function generateHardCaptcha() {
+      // Ambiguous-heavy character set for higher visual difficulty
+      const pool = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#%&";
+      const length = Math.random() < 0.5 ? 6 : 7;
       let code = "";
-      for (let i = 0; i < 6; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
+      for (let i = 0; i < length; i++) {
+        code += pool[Math.floor(Math.random() * pool.length)];
       }
-      currentCaptcha = code;
+      expectedCode = code;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#0b0d0f";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Noise lines
-      for (let i = 0; i < 6; i++) {
-        ctx.strokeStyle = i % 2 === 0 ? "rgba(255, 138, 61, 0.28)" : "rgba(156, 163, 175, 0.22)";
-        ctx.lineWidth = 1.2;
+      // Background grid / interference arcs
+      for (let i = 0; i < 9; i++) {
+        ctx.strokeStyle =
+          i % 3 === 0
+            ? "rgba(255, 138, 61, 0.24)"
+            : i % 2 === 0
+            ? "rgba(156, 163, 175, 0.18)"
+            : "rgba(96, 165, 250, 0.16)";
+        ctx.lineWidth = 1 + Math.random() * 1.2;
         ctx.beginPath();
-        ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
-        ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        const startX = Math.random() * canvas.width;
+        const startY = Math.random() * canvas.height;
+        const cp1x = Math.random() * canvas.width;
+        const cp1y = Math.random() * canvas.height;
+        const endX = Math.random() * canvas.width;
+        const endY = Math.random() * canvas.height;
+        ctx.moveTo(startX, startY);
+        ctx.bezierCurveTo(cp1x, cp1y, endX, endY, endX, endY);
         ctx.stroke();
       }
 
-      // Noise dots
-      for (let i = 0; i < 35; i++) {
-        ctx.fillStyle = "rgba(243, 244, 246, 0.25)";
-        ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2, 2);
+      // Scattered noise dots
+      for (let i = 0; i < 85; i++) {
+        const r = Math.random() * 1.8 + 0.6;
+        ctx.fillStyle = `rgba(243, 244, 246, ${(Math.random() * 0.35 + 0.1).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // Characters
-      const startX = 24;
-      const stepX = (canvas.width - 44) / code.length;
+      // Distorted characters
+      const usableWidth = canvas.width - 36;
+      const step = usableWidth / code.length;
+      const fonts = [
+        "700 23px ui-monospace, SFMono-Regular, Menlo, monospace",
+        "800 24px ui-sans-serif, system-ui, sans-serif",
+        "700 22px Georgia, serif"
+      ];
+
       for (let i = 0; i < code.length; i++) {
-        const angle = (Math.random() - 0.5) * 0.45;
-        const yOffset = 35 + (Math.random() - 0.5) * 8;
+        const x = 20 + i * step + (Math.random() - 0.5) * 5;
+        const y = 39 + (Math.random() - 0.5) * 11;
+        const angle = (Math.random() - 0.5) * 0.65;
+        const scaleX = 0.9 + Math.random() * 0.25;
+
         ctx.save();
-        ctx.translate(startX + i * stepX, yOffset);
+        ctx.translate(x, y);
         ctx.rotate(angle);
-        ctx.font = "700 24px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.fillStyle = i % 2 === 0 ? "#f3f4f6" : "#ff8a3d";
+        ctx.scale(scaleX, 1);
+        ctx.font = fonts[i % fonts.length];
+        ctx.fillStyle = i % 2 === 0 ? "#f9fafb" : "#ff9b57";
         ctx.fillText(code[i], 0, 0);
         ctx.restore();
       }
+
+      // Foreground strike-through lines across characters
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = "rgba(243, 244, 246, 0.22)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(8, Math.random() * canvas.height);
+        ctx.lineTo(canvas.width - 8, Math.random() * canvas.height);
+        ctx.stroke();
+      }
     }
 
-    function setMessage(el, text, type) {
-      el.textContent = text;
-      el.className = `msg ${type || ""}`;
+    function startCooldown(seconds) {
+      let remaining = seconds;
+      verifyBtn.disabled = true;
+      refreshBtn.disabled = true;
+      captchaInput.disabled = true;
+
+      setStatus(gateStatus, `Too many attempts. Wait ${remaining}s...`, "error");
+
+      cooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          verifyBtn.disabled = false;
+          refreshBtn.disabled = false;
+          captchaInput.disabled = false;
+          setStatus(gateStatus, "", "");
+          generateHardCaptcha();
+          captchaInput.focus();
+        } else {
+          setStatus(gateStatus, `Too many attempts. Wait ${remaining}s...`, "error");
+        }
+      }, 1000);
     }
 
-    document.getElementById("refreshCaptcha").addEventListener("click", () => {
+    refreshBtn.addEventListener("click", () => {
+      if (cooldownTimer) return;
       captchaInput.value = "";
-      setMessage(captchaMsg, "", "");
-      generateCaptcha();
+      setStatus(gateStatus, "", "");
+      generateHardCaptcha();
     });
 
-    document.getElementById("verifyCaptchaBtn").addEventListener("click", () => {
-      if (!isOnionHost) return;
-      const typed = captchaInput.value.trim().toUpperCase();
+    verifyBtn.addEventListener("click", () => {
+      if (!isOnionHost || cooldownTimer) return;
 
-      if (!typed) {
-        setMessage(captchaMsg, "Please enter the captcha code.", "error");
+      const userValue = captchaInput.value.trim();
+      if (!userValue) {
+        setStatus(gateStatus, "Please enter the characters shown.", "error");
         return;
       }
 
-      if (typed !== currentCaptcha) {
-        setMessage(captchaMsg, "Incorrect captcha. Try again.", "error");
+      if (userValue !== expectedCode) {
+        failedAttempts += 1;
         captchaInput.value = "";
-        generateCaptcha();
+        generateHardCaptcha();
+
+        if (failedAttempts >= 3) {
+          const waitTime = Math.min(20, failedAttempts * 3);
+          startCooldown(waitTime);
+        } else {
+          setStatus(gateStatus, "Verification failed. A new challenge was generated.", "error");
+        }
         return;
       }
 
-      captchaStep.classList.remove("active");
-      unlockStep.classList.add("active");
-      document.getElementById("passInput").focus();
+      failedAttempts = 0;
+      gateCard.classList.remove("active");
+      bioCard.classList.add("active");
     });
 
     captchaInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
-        document.getElementById("verifyCaptchaBtn").click();
+        verifyBtn.click();
       }
     });
 
     const b64ToBytes = (b64) =>
       Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
-    async function decryptLink(password) {
+    async function decryptPayload(password) {
       const enc = new TextEncoder();
       const dec = new TextDecoder();
 
@@ -341,7 +553,7 @@
       const key = await crypto.subtle.deriveKey(
         {
           name: "PBKDF2",
-          salt: b64ToBytes(PAYLOAD.saltB64),
+          salt: b64ToBytes(ENCRYPTED_LINK.saltB64),
           iterations: 150000,
           hash: "SHA-256"
         },
@@ -351,63 +563,52 @@
         ["decrypt"]
       );
 
-      const plainBuffer = await crypto.subtle.decrypt(
+      const decrypted = await crypto.subtle.decrypt(
         {
           name: "AES-GCM",
-          iv: b64ToBytes(PAYLOAD.ivB64)
+          iv: b64ToBytes(ENCRYPTED_LINK.ivB64)
         },
         key,
-        b64ToBytes(PAYLOAD.cipherB64)
+        b64ToBytes(ENCRYPTED_LINK.cipherB64)
       );
 
-      return dec.decode(plainBuffer);
+      return dec.decode(decrypted);
     }
 
     document.getElementById("unlockBtn").addEventListener("click", async () => {
       if (!isOnionHost) return;
-
       const pass = document.getElementById("passInput").value;
-      const unlockMsg = document.getElementById("unlockMsg");
-      const resultBox = document.getElementById("resultBox");
+      const vaultStatus = document.getElementById("vaultStatus");
+      const vaultResult = document.getElementById("vaultResult");
 
-      setMessage(unlockMsg, "", "");
-      resultBox.style.display = "none";
-      resultBox.innerHTML = "";
+      setStatus(vaultStatus, "", "");
+      vaultResult.innerHTML = "";
 
       if (!pass) {
-        setMessage(unlockMsg, "Enter your access key first.", "error");
+        setStatus(vaultStatus, "Enter a passphrase first.", "error");
         return;
       }
 
       try {
-        const url = await decryptLink(pass);
+        const url = await decryptPayload(pass);
         if (!/^https?:\/\//i.test(url)) {
           throw new Error("Invalid URL");
         }
-
-        const label = document.createElement("div");
-        label.textContent = "Resource ready:";
-        label.style.fontSize = "13px";
-        label.style.color = "#9ca3af";
-
-        const link = document.createElement("a");
-        link.href = url;
-        link.textContent = "Download Resource";
-        link.className = "download-btn";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-
-        resultBox.appendChild(label);
-        resultBox.appendChild(link);
-        resultBox.style.display = "block";
-        setMessage(unlockMsg, "Link decrypted successfully.", "ok");
+        const a = document.createElement("a");
+        a.href = url;
+        a.textContent = "Open Resource";
+        a.className = "download-link";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        vaultResult.appendChild(a);
+        setStatus(vaultStatus, "Decrypted.", "ok");
       } catch {
-        setMessage(unlockMsg, "Invalid access key or encrypted payload.", "error");
+        setStatus(vaultStatus, "Invalid passphrase or encrypted data.", "error");
       }
     });
 
     if (isOnionHost) {
-      generateCaptcha();
+      generateHardCaptcha();
     }
   </script>
 </body>
