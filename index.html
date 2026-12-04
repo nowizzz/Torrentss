@@ -1,121 +1,327 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صفحة الوصول</title>
+  <title>Onion Gate</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f1113;
-      color: #f3f4f6;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
+    :root {
+      --bg: #0f1113;
+      --panel: #16191e;
+      --border: #262b34;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ff8a3d;
+      --success: #22c55e;
+      --danger: #f87171;
     }
-    .empty-view {
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 16px;
+    }
+
+    .public-only {
       color: #6b7280;
       font-size: 14px;
+      letter-spacing: 0.04em;
     }
-    .box {
+
+    .card {
       display: none;
-      background: #181b20;
-      padding: 24px;
-      border-radius: 12px;
       width: 100%;
-      max-width: 360px;
-      box-sizing: border-box;
-      border: 1px solid #252932;
+      max-width: 390px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
     }
-    .box.active {
+
+    .card.active {
       display: block;
     }
-    h3 {
-      margin: 0 0 8px;
-      font-size: 18px;
+
+    .step {
+      display: none;
     }
-    p.hint {
-      margin: 0 0 14px;
+
+    .step.active {
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 16px;
       font-size: 13px;
-      color: #9ca3af;
+      line-height: 1.5;
+      color: var(--muted);
     }
-    input, button {
+
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    canvas {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0d0f;
+      flex: 1;
+      height: 54px;
+    }
+
+    .refresh-btn {
+      width: auto;
+      margin: 0;
+      padding: 14px 12px;
+      background: #1f242d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .refresh-btn:hover {
+      background: #272d38;
+    }
+
+    input,
+    button.primary {
       width: 100%;
-      padding: 10px 12px;
-      margin-top: 10px;
+      padding: 11px 12px;
       border-radius: 8px;
       font-size: 14px;
-      box-sizing: border-box;
     }
+
     input {
-      background: #0f1113;
-      color: #fff;
-      border: 1px solid #2d323b;
+      background: #0b0d0f;
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      outline: none;
     }
-    button {
-      background: #ff8a3d;
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
       color: #0f1113;
-      font-weight: bold;
-      cursor: pointer;
       border: none;
+      font-weight: 700;
+      cursor: pointer;
     }
-    button:hover {
-      opacity: 0.92;
+
+    button.primary:hover {
+      filter: brightness(1.06);
     }
-    .result {
+
+    .msg {
+      margin-top: 12px;
+      min-height: 18px;
+      font-size: 13px;
+    }
+
+    .msg.error {
+      color: var(--danger);
+    }
+
+    .msg.ok {
+      color: var(--success);
+    }
+
+    .unlocked-box {
       margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
       text-align: center;
     }
-    .download-link {
+
+    .download-btn {
       display: inline-block;
-      padding: 10px 16px;
-      background: #22c55e;
+      margin-top: 8px;
+      padding: 10px 18px;
+      background: var(--success);
       color: #0f1113;
       text-decoration: none;
-      font-weight: bold;
+      font-weight: 700;
       border-radius: 8px;
-    }
-    .error {
-      color: #f87171;
-      font-size: 13px;
-      margin-top: 10px;
-      min-height: 18px;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <!-- يظهر فقط عندما لا يكون الدخول من .onion -->
-  <div id="publicFallback" class="empty-view">OK</div>
+  <div id="publicFallback" class="public-only">OK</div>
 
-  <!-- يظهر فقط عند الدخول من عنوان .onion -->
-  <div id="onionPanel" class="box">
-    <h3>الوصول عبر Tor</h3>
-    <p class="hint">أدخل كلمة السر لإظهار رابط التحميل.</p>
-    <input type="password" id="passInput" placeholder="كلمة السر" autocomplete="off" />
-    <button id="unlockBtn">فك وإظهار الرابط</button>
-    <div id="errorMsg" class="error"></div>
-    <div id="resultBox" class="result"></div>
-  </div>
+  <main id="onionGate" class="card">
+    <!-- Step 1: Captcha Verification -->
+    <section id="captchaStep" class="step active">
+      <h1>Human Verification</h1>
+      <p>Enter the characters shown below to continue to the onion resource.</p>
+
+      <div class="captcha-row">
+        <canvas id="captchaCanvas" width="220" height="54" aria-label="Captcha challenge"></canvas>
+        <button type="button" id="refreshCaptcha" class="refresh-btn">Refresh</button>
+      </div>
+
+      <input
+        type="text"
+        id="captchaInput"
+        placeholder="Type captcha code"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <button type="button" id="verifyCaptchaBtn" class="primary">Verify Captcha</button>
+      <div id="captchaMsg" class="msg"></div>
+    </section>
+
+    <!-- Step 2: Secret Key & Link Unlock -->
+    <section id="unlockStep" class="step">
+      <h1>Access Granted</h1>
+      <p>Captcha verified. Enter the access key to reveal the download link.</p>
+
+      <input
+        type="password"
+        id="passInput"
+        placeholder="Enter access key"
+        autocomplete="off"
+      />
+
+      <button type="button" id="unlockBtn" class="primary">Reveal Link</button>
+      <div id="unlockMsg" class="msg"></div>
+      <div id="resultBox" class="unlocked-box" style="display: none;"></div>
+    </section>
+  </main>
 
   <script>
     const isOnionHost = window.location.hostname.toLowerCase().endsWith(".onion");
-
     const publicFallback = document.getElementById("publicFallback");
-    const onionPanel = document.getElementById("onionPanel");
+    const onionGate = document.getElementById("onionGate");
 
     if (isOnionHost) {
       publicFallback.style.display = "none";
-      onionPanel.classList.add("active");
+      onionGate.classList.add("active");
     }
 
-    // استبدل هذه القيم بالنص المشفر الناتج مسبقاً
+    // Replace these values with your pre-encrypted AES-GCM payload
     const PAYLOAD = {
-      saltB64: "ضع_SALT_هنا",
-      ivB64: "ضع_IV_هنا",
-      cipherB64: "ضع_CIPHERTEXT_هنا"
+      saltB64: "REPLACE_WITH_SALT_B64",
+      ivB64: "REPLACE_WITH_IV_B64",
+      cipherB64: "REPLACE_WITH_CIPHERTEXT_B64"
     };
+
+    const canvas = document.getElementById("captchaCanvas");
+    const ctx = canvas.getContext("2d");
+    const captchaInput = document.getElementById("captchaInput");
+    const captchaMsg = document.getElementById("captchaMsg");
+    const captchaStep = document.getElementById("captchaStep");
+    const unlockStep = document.getElementById("unlockStep");
+
+    let currentCaptcha = "";
+
+    function generateCaptcha() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      currentCaptcha = code;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0b0d0f";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Noise lines
+      for (let i = 0; i < 6; i++) {
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(255, 138, 61, 0.28)" : "rgba(156, 163, 175, 0.22)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.stroke();
+      }
+
+      // Noise dots
+      for (let i = 0; i < 35; i++) {
+        ctx.fillStyle = "rgba(243, 244, 246, 0.25)";
+        ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2, 2);
+      }
+
+      // Characters
+      const startX = 24;
+      const stepX = (canvas.width - 44) / code.length;
+      for (let i = 0; i < code.length; i++) {
+        const angle = (Math.random() - 0.5) * 0.45;
+        const yOffset = 35 + (Math.random() - 0.5) * 8;
+        ctx.save();
+        ctx.translate(startX + i * stepX, yOffset);
+        ctx.rotate(angle);
+        ctx.font = "700 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = i % 2 === 0 ? "#f3f4f6" : "#ff8a3d";
+        ctx.fillText(code[i], 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function setMessage(el, text, type) {
+      el.textContent = text;
+      el.className = `msg ${type || ""}`;
+    }
+
+    document.getElementById("refreshCaptcha").addEventListener("click", () => {
+      captchaInput.value = "";
+      setMessage(captchaMsg, "", "");
+      generateCaptcha();
+    });
+
+    document.getElementById("verifyCaptchaBtn").addEventListener("click", () => {
+      if (!isOnionHost) return;
+      const typed = captchaInput.value.trim().toUpperCase();
+
+      if (!typed) {
+        setMessage(captchaMsg, "Please enter the captcha code.", "error");
+        return;
+      }
+
+      if (typed !== currentCaptcha) {
+        setMessage(captchaMsg, "Incorrect captcha. Try again.", "error");
+        captchaInput.value = "";
+        generateCaptcha();
+        return;
+      }
+
+      captchaStep.classList.remove("active");
+      unlockStep.classList.add("active");
+      document.getElementById("passInput").focus();
+    });
+
+    captchaInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        document.getElementById("verifyCaptchaBtn").click();
+      }
+    });
 
     const b64ToBytes = (b64) =>
       Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -161,14 +367,15 @@
       if (!isOnionHost) return;
 
       const pass = document.getElementById("passInput").value;
-      const errorEl = document.getElementById("errorMsg");
-      const resultEl = document.getElementById("resultBox");
+      const unlockMsg = document.getElementById("unlockMsg");
+      const resultBox = document.getElementById("resultBox");
 
-      errorEl.textContent = "";
-      resultEl.innerHTML = "";
+      setMessage(unlockMsg, "", "");
+      resultBox.style.display = "none";
+      resultBox.innerHTML = "";
 
       if (!pass) {
-        errorEl.textContent = "اكتب كلمة السر أولاً.";
+        setMessage(unlockMsg, "Enter your access key first.", "error");
         return;
       }
 
@@ -177,17 +384,31 @@
         if (!/^https?:\/\//i.test(url)) {
           throw new Error("Invalid URL");
         }
+
+        const label = document.createElement("div");
+        label.textContent = "Resource ready:";
+        label.style.fontSize = "13px";
+        label.style.color = "#9ca3af";
+
         const link = document.createElement("a");
         link.href = url;
-        link.textContent = "تحميل الملف";
-        link.className = "download-link";
+        link.textContent = "Download Resource";
+        link.className = "download-btn";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        resultEl.appendChild(link);
+
+        resultBox.appendChild(label);
+        resultBox.appendChild(link);
+        resultBox.style.display = "block";
+        setMessage(unlockMsg, "Link decrypted successfully.", "ok");
       } catch {
-        errorEl.textContent = "كلمة السر غير صحيحة أو البيانات غير مكتملة.";
+        setMessage(unlockMsg, "Invalid access key or encrypted payload.", "error");
       }
     });
+
+    if (isOnionHost) {
+      generateCaptcha();
+    }
   </script>
 </body>
 </html>
