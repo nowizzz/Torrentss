@@ -1,65 +1,193 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>موقعي الشخصي</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة الوصول</title>
   <style>
     body {
-      margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background-color: #0f1113;
-      color: #f4f4f5;
+      background: #0f1113;
+      color: #f3f4f6;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      margin: 0;
     }
-    .card {
-      max-width: 550px;
+    .empty-view {
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .box {
+      display: none;
+      background: #181b20;
+      padding: 24px;
+      border-radius: 12px;
       width: 100%;
-      background: #181b1f;
-      border: 1px solid #272b30;
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      max-width: 360px;
+      box-sizing: border-box;
+      border: 1px solid #252932;
     }
-    h1 { margin: 0 0 8px; color: #ff8a3d; font-size: 28px; }
-    .tag {
-      display: inline-block;
-      background: #23272d;
-      color: #a1a1aa;
-      padding: 4px 12px;
-      border-radius: 99px;
+    .box.active {
+      display: block;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    p.hint {
+      margin: 0 0 14px;
       font-size: 13px;
-      margin-bottom: 20px;
+      color: #9ca3af;
     }
-    p { line-height: 1.7; color: #d4d4d8; }
-    .links { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
-    .btn {
-      text-decoration: none;
+    input, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    input {
+      background: #0f1113;
+      color: #fff;
+      border: 1px solid #2d323b;
+    }
+    button {
       background: #ff8a3d;
       color: #0f1113;
       font-weight: bold;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 14px;
+      cursor: pointer;
+      border: none;
     }
-    .btn.secondary { background: #272b30; color: #f4f4f5; }
+    button:hover {
+      opacity: 0.92;
+    }
+    .result {
+      margin-top: 16px;
+      text-align: center;
+    }
+    .download-link {
+      display: inline-block;
+      padding: 10px 16px;
+      background: #22c55e;
+      color: #0f1113;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 8px;
+    }
+    .error {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <span class="tag">متصل عبر شبكة Tor • .onion</span>
-    <h1>مرحباً، أنا [اسمك هنا]</h1>
-    <p>
-      أهلاً بك في مساحتي الخاصة على الويب المظلم. هنا أشارك مشاريعي، أفكاري، وتجاربي التقنية بعيداً عن التتبع والضجيج.
-    </p>
-    <div class="links">
-      <a href="#projects" class="btn" onclick="alert('أضف مشاريعك هنا!')">مشاريعي</a>
-      <a href="#contact" class="btn secondary" onclick="alert('وسيلة التواصل الخاصة بك')">تواصل معي</a>
-    </div>
+  <!-- يظهر فقط عندما لا يكون الدخول من .onion -->
+  <div id="publicFallback" class="empty-view">OK</div>
+
+  <!-- يظهر فقط عند الدخول من عنوان .onion -->
+  <div id="onionPanel" class="box">
+    <h3>الوصول عبر Tor</h3>
+    <p class="hint">أدخل كلمة السر لإظهار رابط التحميل.</p>
+    <input type="password" id="passInput" placeholder="كلمة السر" autocomplete="off" />
+    <button id="unlockBtn">فك وإظهار الرابط</button>
+    <div id="errorMsg" class="error"></div>
+    <div id="resultBox" class="result"></div>
   </div>
+
+  <script>
+    const isOnionHost = window.location.hostname.toLowerCase().endsWith(".onion");
+
+    const publicFallback = document.getElementById("publicFallback");
+    const onionPanel = document.getElementById("onionPanel");
+
+    if (isOnionHost) {
+      publicFallback.style.display = "none";
+      onionPanel.classList.add("active");
+    }
+
+    // استبدل هذه القيم بالنص المشفر الناتج مسبقاً
+    const PAYLOAD = {
+      saltB64: "ضع_SALT_هنا",
+      ivB64: "ضع_IV_هنا",
+      cipherB64: "ضع_CIPHERTEXT_هنا"
+    };
+
+    const b64ToBytes = (b64) =>
+      Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
+    async function decryptLink(password) {
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+
+      const key = await crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: b64ToBytes(PAYLOAD.saltB64),
+          iterations: 150000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+
+      const plainBuffer = await crypto.subtle.decrypt(
+        {
+          name: "AES-GCM",
+          iv: b64ToBytes(PAYLOAD.ivB64)
+        },
+        key,
+        b64ToBytes(PAYLOAD.cipherB64)
+      );
+
+      return dec.decode(plainBuffer);
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", async () => {
+      if (!isOnionHost) return;
+
+      const pass = document.getElementById("passInput").value;
+      const errorEl = document.getElementById("errorMsg");
+      const resultEl = document.getElementById("resultBox");
+
+      errorEl.textContent = "";
+      resultEl.innerHTML = "";
+
+      if (!pass) {
+        errorEl.textContent = "اكتب كلمة السر أولاً.";
+        return;
+      }
+
+      try {
+        const url = await decryptLink(pass);
+        if (!/^https?:\/\//i.test(url)) {
+          throw new Error("Invalid URL");
+        }
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = "تحميل الملف";
+        link.className = "download-link";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        resultEl.appendChild(link);
+      } catch {
+        errorEl.textContent = "كلمة السر غير صحيحة أو البيانات غير مكتملة.";
+      }
+    });
+  </script>
 </body>
 </html>
